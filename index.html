@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zeynep Jewelry - Кольца</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f5f5 0%, #e8e8e8 100%);
+            color: #333;
+        }
+
+        header {
+            background: linear-gradient(135deg, #5abcf0 0%, #fcff53 100%);
+            padding: 2rem;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+            margin-bottom: 0.5rem;
+        }
+
+        header p {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 1.1rem;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 3rem auto;
+            padding: 0 1rem;
+        }
+
+        .filters {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .filter-btn {
+            padding: 0.7rem 1.5rem;
+            border: 2px solid #37b2d4;
+            background: white;
+            color: #333;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .filter-btn:hover,
+        .filter-btn.active {
+            background: #37aad4;
+            color: white;
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .product-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .product-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 12px 25px rgba(96, 178, 241, 0.2);
+        }
+
+        .product-image {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+            background: #f0f0f0;
+        }
+
+        .out-of-stock {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(255, 0, 0, 0.9);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+
+        .product-info {
+            padding: 1.5rem;
+        }
+
+        .product-brand {
+            font-size: 0.9rem;
+            color: #378bd4;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 600;
+        }
+
+        .product-name {
+            font-size: 1.4rem;
+            margin: 0.5rem 0;
+            color: #333;
+        }
+
+        .product-category {
+            font-size: 0.85rem;
+            color: #999;
+            margin-bottom: 1rem;
+        }
+
+        .product-description {
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 1rem;
+            line-height: 1.4;
+        }
+
+        .product-details {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .product-material {
+            font-size: 0.85rem;
+            background: #f0f0f0;
+            padding: 0.3rem 0.8rem;
+            border-radius: 10px;
+            color: #666;
+        }
+
+        .product-price {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #316493;
+        }
+
+        .product-action {
+            width: 100%;
+            padding: 0.8rem;
+            background: #07729d;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .product-action:hover:not(:disabled) {
+            background: #2c6f8e;
+            transform: scale(1.02);
+        }
+
+        .product-action:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.6);
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            max-width: 600px;
+            width: 90%;
+            animation: slideIn 0.3s ease;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            border-bottom: 2px solid #f0f0f0;
+            padding-bottom: 1rem;
+        }
+
+        .modal-header h2 {
+            font-size: 1.8rem;
+            color: #333;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 2rem;
+            color: #999;
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+
+        .close-btn:hover {
+            color: #333;
+        }
+
+        .modal-body {
+            margin-bottom: 2rem;
+        }
+
+        .modal-image {
+            width: 100%;
+            height: 300px;
+            object-fit: cover;
+            border-radius: 10px;
+            margin-bottom: 1.5rem;
+        }
+
+        .size-selector {
+            margin-bottom: 1.5rem;
+        }
+
+        .size-selector label {
+            display: block;
+            margin-bottom: 0.8rem;
+            font-weight: 600;
+            color: #333;
+            font-size: 1.1rem;
+        }
+
+        .size-options {
+            display: flex;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+        }
+
+        .size-option {
+            padding: 0.8rem 1.2rem;
+            border: 2px solid #ddd;
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .size-option:hover {
+            border-color: #3792d4;
+            background: #fef9f0;
+        }
+
+        .size-option.selected {
+            background: #37a7d4;
+            color: white;
+            border-color: #1d5b8d;
+        }
+
+        .product-info-section {
+            background: #f9f9f9;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+        }
+
+        .product-info-section h3 {
+            color: #124788;
+            margin-bottom: 0.5rem;
+            font-size: 1rem;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .info-item {
+            font-size: 0.95rem;
+        }
+
+        .info-label {
+            font-weight: 600;
+            color: #666;
+        }
+
+        .info-value {
+            color: #333;
+        }
+
+        .modal-footer {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .btn-order {
+            flex: 1;
+            padding: 1rem;
+            background: #2b5f9c;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-order:hover {
+            background: #20416f;
+            transform: scale(1.02);
+        }
+
+        .btn-order:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .btn-cancel {
+            flex: 1;
+            padding: 1rem;
+            background: #f0f0f0;
+            color: #333;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-cancel:hover {
+            background: #e0e0e0;
+        }
+
+        .success-message {
+            display: none;
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #4caf50;
+            color: white;
+            padding: 1.5rem 2rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            z-index: 2000;
+            animation: slideInRight 0.3s ease;
+        }
+
+        @keyframes slideInRight {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .success-message.show {
+            display: block;
+        }
+
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 2rem;
+            }
+
+            .products-grid {
+                grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+                gap: 1.5rem;
+            }
+
+            .modal-content {
+                padding: 1.5rem;
+            }
+
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>✨ Zeynep Jewelry ✨</h1>
+        <p>Коллекция элегантных кольец для особых моментов</p>
+    </header>
+
+    <div class="container">
+        <div class="filters">
+            <button class="filter-btn active" data-filter="all">Все</button>
+            <button class="filter-btn" data-filter="Wedding">Свадебные</button>
+            <button class="filter-btn" data-filter="Engagement">Помолвка</button>
+            <button class="filter-btn" data-filter="Gift">Подарки</button>
+            <button class="filter-btn" data-filter="Everyday">Повседневные</button>
+        </div>
+
+        <div class="products-grid" id="productsGrid"></div>
+    </div>
+
+    <div class="modal" id="productModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalProductName"></h2>
+                <button class="close-btn" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <img id="modalProductImage" class="modal-image" alt="">
+                
+                <div class="product-info-section">
+                    <h3>Информация о товаре</h3>
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <div class="info-label">Материал:</div>
+                            <div class="info-value" id="modalMaterial"></div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Цвет:</div>
+                            <div class="info-value" id="modalColor"></div>
+                        </div> 
+                        <div class="info-item">
+                            <div class="info-label">Стиль:</div>
+                            <div class="info-value" id="modalStyle"></div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Бренд:</div>
+                            <div class="info-value" id="modalBrand"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <p id="modalDescription" style="color: #666; line-height: 1.5; margin-bottom: 1rem;"></p>
+
+                <div class="size-selector">
+                    <label for="sizeSelect">Выберите размер:</label>
+                    <div class="size-options" id="sizeOptions"></div>
+                </div>
+
+                <div class="product-info-section">
+                    <h3>Цена</h3>
+                    <div style="font-size: 2rem; color: #206588; font-weight: bold;" id="modalPrice"></div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-order" id="orderBtn" onclick="placeOrder()">Заказать</button>
+                <button class="btn-cancel" onclick="closeModal()">Отмена</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="success-message" id="successMessage">
+        ✓ Спасибо за заказ! Мы свяжемся с вами в ближайшее время!
+    </div>
+
+    <script>
+        let products = [];
+        let currentProduct = null;
+        let selectedSize = null;
+
+        async function loadProducts() {
+            try {
+                const response = await fetch('./data.json');
+                products = await response.json();
+                renderProducts(products);
+            } catch (error) {
+                console.error('Error loading products:', error);
+            }
+        }
+
+        function renderProducts(items) {
+            const grid = document.getElementById('productsGrid');
+            grid.innerHTML = '';
+
+            items.forEach(product => {
+                const card = document.createElement('div');
+                card.className = 'product-card';
+                card.onclick = () => openModal(product);
+
+                const outOfStockHTML = !product.inStock ? 
+                    '<div class="out-of-stock">Нет в наличии</div>' : '';
+
+                card.innerHTML = `
+                    ${outOfStockHTML}
+                    <img src="${product.image}" alt="${product.name}" class="product-image">
+                    <div class="product-info">
+                        <div class="product-brand">${product.brand}</div>
+                        <div class="product-name">${product.name}</div>
+                        <div class="product-category">${product.category}</div>
+                        <div class="product-description">${product.description}</div>
+                        <div class="product-details">
+                            <span class="product-material">${product.material}</span>
+                            <span class="product-price">${product.price} ${product.currency}</span>
+                        </div>
+                        <button class="product-action" ${!product.inStock ? 'disabled' : ''}>
+                            ${!product.inStock ? 'Нет в наличии' : 'Подробнее'}
+                        </button>
+                    </div>
+                `;
+
+                grid.appendChild(card);
+            });
+        }
+
+        function openModal(product) {
+            if (!product.inStock) return;
+
+            currentProduct = product;
+            selectedSize = null;
+
+            document.getElementById('modalProductName').textContent = product.name;
+            document.getElementById('modalProductImage').src = product.image;
+            document.getElementById('modalMaterial').textContent = product.material;
+            document.getElementById('modalColor').textContent = product.color;
+            document.getElementById('modalStyle').textContent = product.style;
+            document.getElementById('modalBrand').textContent = product.brand;
+            document.getElementById('modalDescription').textContent = product.description;
+            document.getElementById('modalPrice').textContent = `${product.price} ${product.currency}`;
+
+            const sizeOptions = document.getElementById('sizeOptions');
+            sizeOptions.innerHTML = '';
+            product.size.forEach(size => {
+                const btn = document.createElement('button');
+                btn.className = 'size-option';
+                btn.textContent = `Размер ${size}`;
+                btn.onclick = () => selectSize(size, btn);
+                sizeOptions.appendChild(btn);
+            });
+
+            const modal = document.getElementById('productModal');
+            modal.classList.add('active');
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('productModal');
+            modal.classList.remove('active');
+            currentProduct = null;
+            selectedSize = null;
+        }
+
+        function selectSize(size, btn) {
+            document.querySelectorAll('.size-option').forEach(el => {
+                el.classList.remove('selected');
+            });
+            btn.classList.add('selected');
+            selectedSize = size;
+        }
+
+        function placeOrder() {
+            if (!selectedSize) {
+                alert('Пожалуйста, выберите размер кольца');
+                return;
+            }
+
+            const successMsg = document.getElementById('successMessage');
+            successMsg.classList.add('show');
+
+            console.log('Заказ размещен:', {
+                product: currentProduct.name,
+                size: selectedSize,
+                price: currentProduct.price,
+                currency: currentProduct.currency
+            });
+
+            setTimeout(() => {
+                closeModal();
+                successMsg.classList.remove('show');
+            }, 2000);
+        }
+
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.filter-btn').forEach(b => {
+                    b.classList.remove('active');
+                });
+                btn.classList.add('active');
+
+                const filter = btn.getAttribute('data-filter');
+                if (filter === 'all') {
+                    renderProducts(products);
+                } else {
+                    const filtered = products.filter(p => p.category === filter);
+                    renderProducts(filtered);
+                }
+            });
+        });
+
+        document.getElementById('productModal').addEventListener('click', (e) => {
+            if (e.target.id === 'productModal') {
+                closeModal();
+            }
+        });
+
+        loadProducts();
+    </script>
+</body>
+</html>
